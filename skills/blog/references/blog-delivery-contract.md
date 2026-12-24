@@ -121,6 +121,12 @@ produce. The markdown file stem is the artifact stem (`S.html`, `S.pdf`) unless
 | `og_image_alt` | Recommended | `alt` of the hero image and `og:image:alt` (defaults to the title) |
 | `tags` | Optional list | JSON-LD `keywords`, the kicker |
 | `kicker` | Optional | Label above the title |
+| `meta_description` | Optional; falls back to `description` | HTML meta description and JSON-LD description |
+| `excerpt` | Optional; falls back to `description` | Visible article deck/summary under the H1 |
+| `og_title`, `og_description` | Optional | Open Graph title and description; each falls back to base fields |
+| `twitter_title`, `twitter_description` | Optional | X/Twitter card title and description; each falls back to OG fields, then base fields |
+| `keywords` | Optional legacy field | Emits `meta name="keywords"` only when supplied; no Google ranking benefit is implied |
+| `lsi_focus_tags` | Optional list; editorial-only | Semantic topic coverage guidance; retained in frontmatter, not emitted as a search-engine meta tag |
 
 `canonical` is the article's final public URL: the site base URL plus the path.
 The orchestrator fills it from the project's site URL (the `BRAND.md` site URL
