@@ -936,7 +936,9 @@ BODY_END_MARKER = b"<!--bs-body:end-->"
 GENERATED_LINK_ATTR = "data-bs-generated"
 RENDERER_FRONTMATTER_HINT = (
     "The renderer reads these frontmatter keys: title, description, date, author (required); "
-    "slug, canonical, site_name, lang, og_image_alt, kicker, tags (optional)"
+    "slug, canonical, site_name, lang, og_image_alt, kicker, tags, meta_description, "
+    "excerpt, keywords, og_title, og_description, twitter_title, twitter_description (optional); "
+    "lsi_focus_tags is retained as editorial-only metadata"
 )
 CANONICAL_FIX = (
     "add `canonical: https://your-site.example/blog/<slug>/` to the .md frontmatter and re-run "
