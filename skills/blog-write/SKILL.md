@@ -161,8 +161,16 @@ a skill or helper.
 #### 5a. Frontmatter
 ```yaml
 ---
-title: "[Clear title that identifies the page and matches search intent]"
-description: "[Accurate, page-specific summary of the visible content]"
+title: "[Clear, reader-first title aligned with the primary search intent]"
+description: "[Accurate base summary; retained as the universal fallback]"
+meta_description: "[Unique 70-165 character search snippet; lead with value and match the page]"
+excerpt: "[Short 1-2 sentence editorial summary for cards, archives, and previews]"
+lsi_focus_tags: ["[Semantically related concept]", "[Entity or subtopic]", "[Useful variant]"]
+keywords: ["[Legacy keyword phrase, only if a downstream CMS requires it]"]
+og_title: "[Optional social-sharing headline; distinct only when useful]"
+og_description: "[Optional Open Graph summary; accurate and compelling without clickbait]"
+twitter_title: "[Optional X/Twitter card headline; may inherit OG title]"
+twitter_description: "[Optional X/Twitter card summary; may inherit OG description]"
 date: "YYYY-MM-DD"
 author: "[Author name]"
 canonical: "[https://site.example/blog/post-slug/ , the final public URL]"
@@ -175,9 +183,15 @@ lastUpdated: "YYYY-MM-DD"
 ---
 ```
 
-`title`, `description`, `date` and `author` are required by the renderer. `canonical`
-is required in practice: Gate 5 checks it and relative image URLs resolve against
-it. The orchestrator fills it from the project's site URL (the `BRAND.md` site URL,
+`title`, `description`, `date` and `author` are required by the renderer.
+The metadata layer is additive: `meta_description` overrides `description` for
+the search snippet and JSON-LD description; `excerpt` controls the visible deck;
+OG and X/Twitter fields have independent fallbacks; `keywords` is a legacy
+compatibility field, not a ranking lever; and `lsi_focus_tags` guide semantic
+coverage without being rendered as a meta keywords tag. Keep every field
+accurate, useful, and distinct only when the destination needs a different
+message. `canonical` is required in practice: Gate 5 checks it and relative
+image URLs resolve against it. The orchestrator fills it from the project's site URL (the `BRAND.md` site URL,
 loaded through the fenced helper) plus the post path, or asks the user once and
 reuses the answer; never leave it empty. The markdown file stem is the artifact
 stem (`S.html`, `S.pdf`) unless `slug` is set, and Gate 2 needs the `.md`, `.html`
@@ -202,7 +216,7 @@ renderer ignores keys it does not read.
 
 Before Gate 2-5 preflight, confirm:
 1. Important sections lead with clear claims supported by tier 1-3 sources; zero fabricated statistics.
-2. Clean heading hierarchy (`H1 -> H2 -> H3`), accurate meta description, `og_image_alt` set, and valid local assets with descriptive alt text.
+2. Clean heading hierarchy (`H1 -> H2 -> H3`), a page-specific search description, accurate excerpt, appropriate OG/X card metadata, `og_image_alt` set, and valid local assets with descriptive alt text.
 3. Optional summary box, information-gain markers, and FAQ (3-5 items when warranted) contain no unsupported claims; internal-link zones marked for resolution.
 4. Optional editorial voice review (advisory only, never authorship inference or score/delivery gates): check clarity, rhythm, and Subject-led sentence patterns against `VOICE.md` and `${CLAUDE_SKILL_DIR}/../blog/references/ai-slop-detection.md`; use contractions and rhetorical questions only where they fit the voice; verify any YouTube embeds follow `${CLAUDE_SKILL_DIR}/../blog/references/video-embeds.md`.
 
