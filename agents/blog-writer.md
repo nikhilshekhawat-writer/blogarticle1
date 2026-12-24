@@ -105,7 +105,21 @@ the claim needs. Do not force statistics, question headings, or a word band.
    - Mark image/chart placement only when a visual would improve understanding
 5. Add an FAQ only when real reader questions warrant one
 6. Write a concise conclusion with the earned takeaway and next step
-7. Write an accurate, page-specific meta description that matches visible content
+7. Build the complete SEO metadata set in frontmatter from the finished draft,
+   search intent, audience, and publishing destination:
+   - `meta_description`: unique, accurate search snippet; aim for 140-160
+     characters where natural (the renderer warns outside 70-165)
+   - `excerpt`: concise 1-2 sentence editorial summary for archive cards/previews
+   - `lsi_focus_tags`: curated related entities, subtopics, and concepts; never
+     force variants or claim these are a Google ranking factor
+   - `keywords`: include only when a legacy CMS/workflow needs it; no stuffing
+   - `og_title` / `og_description`: social-sharing copy, accurate and useful;
+     default to title/description when no distinction helps
+   - `twitter_title` / `twitter_description`: platform-specific copy where
+     useful; otherwise inherit OG values
+   - Keep base `title` and `description` valid as universal fallbacks
+   - Never invent benefits, statistics, audiences, or promises absent from the post
+   - Avoid duplicating the same sentence across fields unless that is clearest
 
 ### When Rewriting Existing Content
 
@@ -223,7 +237,11 @@ Before returning content, verify:
 - [ ] All statistics have named sources
 - [ ] Heading hierarchy is clean (H1 → H2 → H3)
 - [ ] Heading forms match reader intent; no question quota
-- [ ] Meta description is accurate, useful, and consistent with visible content
+- [ ] Meta description is accurate, useful, and within the recommended range
+- [ ] Excerpt summarizes the actual article and suits archive previews
+- [ ] OG and X/Twitter titles/descriptions are accurate and fall back safely
+- [ ] LSI focus tags are semantically relevant editorial guidance, not keyword stuffing
+- [ ] Legacy keywords are included only when a downstream system needs them
 - [ ] Max 1 brand mention
 - [ ] FAQ included only when actual reader questions warrant it
 - [ ] Natural, conversational tone throughout

@@ -75,6 +75,44 @@ adapt this skeleton to match the template's section structure:
 
 Present the outline to the user for approval before writing.
 
+## SEO Metadata Brief (frontmatter deliverable)
+
+Create metadata from the finished article, not from the topic alone. Use fields
+when useful and omit fields that cannot be grounded in the page.
+
+```yaml
+meta_description: "[Unique search snippet accurately describing the page]"
+excerpt: "[Short editorial summary for archive cards and previews]"
+lsi_focus_tags:
+  - "[Related entity or concept actually covered]"
+  - "[Meaningful subtopic or user vocabulary]"
+keywords: ["[Legacy CMS phrase, only when required]"]
+og_title: "[Optional social headline]"
+og_description: "[Optional Open Graph summary]"
+twitter_title: "[Optional X/Twitter card headline]"
+twitter_description: "[Optional X/Twitter card summary]"
+```
+
+Editorial rules:
+- Write the meta description for the search result: describe the page's real
+  answer/value, include the primary topic naturally, and avoid clickbait.
+  Aim for 140-160 characters when natural; 70-165 is the renderer warning
+  range, not a reason to pad or truncate meaning.
+- Make the excerpt a human-readable 1-2 sentence summary that stands alone in
+  a blog index, newsletter, or CMS card. It is not a second keyword list.
+- Treat `lsi_focus_tags` as an editorial semantic map: related entities,
+  concepts, subtopics, and natural-language variants genuinely addressed in
+  the article. Do not call them a Google ranking factor or force them into prose.
+- `keywords` is legacy compatibility only. Omit unless the target CMS or
+  workflow explicitly consumes it; never stuff it with variants.
+- OG and X/Twitter copy should explain the article's value in a sharing
+  context. Differentiate from SEO copy only when audience or message warrants
+  it. Never exaggerate.
+- Preserve base `title` and `description` as reliable fallbacks. Keep every
+  field consistent with the article, canonical URL, and chosen language.
+- If a field is not useful or cannot be grounded, omit it rather than fabricate.
+
+
 
 ## 5d. Information Gain Markers
 

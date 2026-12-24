@@ -15,19 +15,21 @@ Output names: <slug> is the frontmatter `slug` when present, otherwise the
 file stem of --md (so D/image-formats.md renders D/image-formats.html and .pdf,
 and Gate 2 finds one matching set). The name is lowercased and hyphenated.
 
-Frontmatter keys read (flat `key: value` lines; `tags` may be a list):
+Frontmatter keys read (flat key: value lines; list fields accept YAML lists):
   required: title, description, date, author
-  optional: slug (output name), canonical (full https URL: sets the canonical
-    link, og:url, the og:image and JSON-LD image URLs, the default site name
-    and the footer site link), site_name (default: host of canonical),
-    lang (default en), og_image_alt (default: title), kicker (default: first
-    tag, else "Article"), tags (JSON-LD keywords), lastUpdated (alias
-    dateModified; dateModified wins when both are set): an ISO date or
-    datetime not earlier than `date`. It becomes JSON-LD dateModified, an
-    article:modified_time meta tag and a visible "Updated <date>" line under
-    the byline. Absent, dateModified equals `date` and nothing is added.
-  Nothing else is read. The hero is the hero.<png|jpg|jpeg|webp> file in the
-  output directory, not a frontmatter key.
+  optional: slug, canonical, site_name, lang, og_image_alt, kicker, tags,
+    lastUpdated/dateModified, meta_description, excerpt, keywords, og_title,
+    og_description, twitter_title, twitter_description.
+  meta_description overrides description for the HTML meta description and
+    JSON-LD description. excerpt overrides the visible article deck. Social
+    title/description fields override title/description independently and
+    fall back to the base fields when absent. keywords emits the legacy
+    meta name=keywords tag only when supplied; it is not a ranking signal.
+    tags remain the JSON-LD keywords and kicker source. lsi_focus_tags is
+    retained as editorial metadata in frontmatter and is not emitted as a
+    search-engine meta tag. lastUpdated/dateModified behavior is unchanged.
+  The hero is the hero.<png|jpg|jpeg|webp> file in the output directory, not
+  a frontmatter key.
 
 Provenance and markers the gates rely on:
   <meta name="blog-source-sha256" content="<hex>"> in the HTML head is the
@@ -132,14 +134,15 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 <meta name="theme-color" content="#18181b" media="(prefers-color-scheme: dark)">
 <title>{title_escaped}</title>
 <meta name="description" content="{description_escaped}">
+{meta_keywords_tag}
 {canonical_tag}
 <meta name="author" content="{author_escaped}">
 <meta name="blog-source-sha256" content="{source_sha256}">
 <meta name="blog-body-sha256" content="{body_sha256}">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta property="og:type" content="article">
-<meta property="og:title" content="{title_escaped}">
-<meta property="og:description" content="{description_escaped}">
+<meta property="og:title" content="{og_title_escaped}">
+<meta property="og:description" content="{og_description_escaped}">
 {og_url_tag}
 <meta property="og:image" content="{og_image}">
 <meta property="og:image:width" content="1200">
@@ -149,8 +152,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 <meta property="article:published_time" content="{published_iso}">{modified_meta}
 <meta property="article:author" content="{author_escaped}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="{title_escaped}">
-<meta name="twitter:description" content="{description_escaped}">
+<meta name="twitter:title" content="{twitter_title_escaped}">
+<meta name="twitter:description" content="{twitter_description_escaped}">
 <meta name="twitter:image" content="{og_image}">
 <script type="application/ld+json">{json_ld}</script>
 <style>{css}</style>
@@ -160,7 +163,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 <header>
 <p class="kicker">{kicker_escaped}</p>
 <h1>{title_escaped}</h1>
-<p class="dek">{description_escaped}</p>
+<p class="dek">{excerpt_escaped}</p>
 <p class="byline"><strong>By {author_escaped}</strong> &middot; {published_human} &middot; {reading_time_min} min read &middot; {word_count} words</p>{updated_html}
 </header>
 <figure class="hero"><img src="{hero_filename}" alt="{og_image_alt_escaped}" width="1200" height="630"></figure>
@@ -567,7 +570,7 @@ def _build_json_ld(fm: dict, word_count: int, og_image_url: str) -> str:
         "@context": "https://schema.org",
         "@type": "BlogPosting",
         "headline": fm.get("title", ""),
-        "description": fm.get("description", ""),
+        "description": fm.get("meta_description") or fm.get("description", ""),
         "image": og_image_url,
         "datePublished": fm.get("date", ""),
         "dateModified": _resolve_modified(fm) or fm.get("date", ""),
@@ -878,7 +881,13 @@ def _render_html(md_path: Path, out_dir: Path, hero_filename: str) -> Path:
     rendered = HTML_TEMPLATE.format(
         lang=_safe_attr(fm.get("lang", "en")),
         title_escaped=_safe_attr(title),
-        description_escaped=_safe_attr(fm.get("description", "")),
+        description_escaped=_safe_attr(fm.get("meta_description") or fm.get("description", "")),
+        meta_keywords_tag=(f'<meta name="keywords" content="{_safe_attr(", ".join(fm.get("keywords", [])) if isinstance(fm.get("keywords"), list) else fm.get("keywords", ""))}">' if fm.get("keywords") else ""),
+        og_title_escaped=_safe_attr(fm.get("og_title") or title),
+        og_description_escaped=_safe_attr(fm.get("og_description") or fm.get("meta_description") or fm.get("description", "")),
+        twitter_title_escaped=_safe_attr(fm.get("twitter_title") or fm.get("og_title") or title),
+        twitter_description_escaped=_safe_attr(fm.get("twitter_description") or fm.get("og_description") or fm.get("meta_description") or fm.get("description", "")),
+        excerpt_escaped=_safe_attr(fm.get("excerpt") or fm.get("description", "")),
         canonical_tag=f'<link rel="canonical" href="{_safe_attr(canonical)}">' if canonical else "",
         author_escaped=_safe_attr(fm.get("author", "Anonymous")),
         source_sha256=hashlib.sha256(source_bytes).hexdigest(),
